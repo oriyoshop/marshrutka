@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Маршрутка TJ - Пассажир</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <!-- ==================== ЭКРАН ВХОДА ==================== -->
+    <div id="login-screen" class="screen active">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="fas fa-bus"></i>
+                </div>
+                <h1>Маршрутка TJ</h1>
+                <p>Ваш помощник в поездках по городу</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">Вход</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">Регистрация</button>
+            </div>
+
+            <!-- ФОРМА ВХОДА -->
+            <form id="loginForm" class="auth-form active" onsubmit="loginPassenger(event)">
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="loginEmail" class="form-input" placeholder="user@mail.tj" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Пароль</label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </button>
+                <p class="demo-hint">Тех Подержка vvolk9590@gmail.com</p>
+            </form>
+
+            <!-- ФОРМА РЕГИСТРАЦИИ -->
+            <form id="registerForm" class="auth-form" onsubmit="registerPassenger(event)">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> ФИО *</label>
+                    <input type="text" id="regName" class="form-input" placeholder="Иванов Иван Иванович" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i> Телефон *</label>
+                    <input type="tel" id="regPhone" class="form-input" placeholder="+992 90 123 45 67" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Email *</label>
+                    <input type="email" id="regEmail" class="form-input" placeholder="user@mail.tj" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Пароль *</label>
+                    <input type="password" id="regPassword" class="form-input" placeholder="Минимум 6 символов" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-globe"></i> Язык</label>
+                    <select id="regLanguage" class="form-input">
+                        <option value="ru">🇷🇺 Русский</option>
+                        <option value="tj">🇹🇯 Тоҷикӣ</option>
+                        <option value="en">🇬🇧 English</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-user-plus"></i> Зарегистрироваться
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== ГЛАВНЫЙ ЭКРАН ==================== -->
+    <div id="home-screen" class="screen">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-top">
+                <div class="header-logo">
+                    <i class="fas fa-bus"></i>
+                    <span>Маршрутка TJ</span>
+                </div>
+                <div class="header-actions">
+                    <button class="header-btn" onclick="showScreen('ai')" title="AI Ассистент">
+                        <i class="fas fa-robot"></i>
+                    </button>
+                    <button class="header-btn" onclick="showScreen('notifications')" title="Уведомления">
+                        <i class="fas fa-bell"></i>
+                        <span class="header-badge" id="notifBadge" style="display:none;">0</span>
+                    </button>
+                    <div class="user-avatar-sm" onclick="showScreen('profile')">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Приветствие -->
+            <div class="greeting">
+                <h2 id="greetingText">Добрый день!</h2>
+                <p id="greetingName">Куда поедем сегодня?</p>
+            </div>
+
+            <!-- Поиск -->
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Куда хотите поехать?" oninput="searchRoutes(this.value)">
+                <button class="voice-btn" onclick="startVoiceSearch()" title="Голосовой поиск">
+                    <i class="fas fa-microphone"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ОСНОВНОЙ КОНТЕНТ -->
+        <div class="main-content">
+            <!-- Быстрые действия -->
+            <div class="quick-actions">
+                <button class="quick-action" onclick="showScreen('routes')">
+                    <div class="quick-icon"><i class="fas fa-route"></i></div>
+                    <span>Все маршруты</span>
+                </button>
+                <button class="quick-action" onclick="showScreen('favorites')">
+                    <div class="quick-icon"><i class="fas fa-star"></i></div>
+                    <span>Избранное</span>
+                </button>
+                <button class="quick-action" onclick="showScreen('ai')">
+                    <div class="quick-icon"><i class="fas fa-robot"></i></div>
+                    <span>AI Помощник</span>
+                </button>
+                <button class="quick-action" onclick="findNearestStop()">
+                    <div class="quick-icon"><i class="fas fa-location-dot"></i></div>
+                    <span>Ближайшая</span>
+                </button>
+            </div>
+
+            <!-- Маршруты -->
+            <div class="section-header">
+                <h3>🚐 Активные маршруты</h3>
+                <button class="btn-text" onclick="showScreen('routes')">Все →</button>
+            </div>
+            <div id="homeRoutesList" class="routes-list"></div>
+
+            <!-- Популярные места -->
+            <div class="section-header">
+                <h3>🏛️ Популярные места</h3>
+            </div>
+            <div class="popular-places">
+                <button class="place-card" onclick="searchAndGo('аэропорт')">
+                    <div class="place-icon">✈️</div>
+                    <div class="place-name">Аэропорт</div>
+                    <div class="place-route">Маршрут 7</div>
+                </button>
+                <button class="place-card" onclick="searchAndGo('базар')">
+                    <div class="place-icon">🛍️</div>
+                    <div class="place-name">Центральный базар</div>
+                    <div class="place-route">Маршруты 1, 2</div>
+                </button>
+                <button class="place-card" onclick="searchAndGo('парк')">
+                    <div class="place-icon">🌳</div>
+                    <div class="place-name">Городской парк</div>
+                    <div class="place-route">Маршрут 4</div>
+                </button>
+                <button class="place-card" onclick="searchAndGo('вокзал')">
+                    <div class="place-icon">🚉</div>
+                    <div class="place-name">Ж/Д Вокзал</div>
+                    <div class="place-route">Маршрут 7</div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ВСЕ МАРШРУТЫ ==================== -->
+    <div id="routes-screen" class="screen">
+        <div class="header-sm">
+            <button class="back-btn" onclick="showScreen('home')">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2>🚐 Все маршруты</h2>
+            <div></div>
+        </div>
+        <div class="main-content">
+            <div class="search-box-sm">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Поиск маршрута..." oninput="filterRoutes(this.value)">
+            </div>
+            <div id="allRoutesList" class="routes-list"></div>
+        </div>
+    </div>
+
+    <!-- ==================== ИЗБРАННОЕ ==================== -->
+    <div id="favorites-screen" class="screen">
+        <div class="header-sm">
+            <button class="back-btn" onclick="showScreen('home')">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2>⭐ Избранное</h2>
+            <div></div>
+        </div>
+        <div class="main-content">
+            <div id="favoritesList"></div>
+        </div>
+    </div>
+
+    <!-- ==================== AI АССИСТЕНТ ==================== -->
+    <div id="ai-screen" class="screen">
+        <div class="header-sm">
+            <button class="back-btn" onclick="showScreen('home')">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2>🤖 AI Ассистент</h2>
+            <button class="header-btn" onclick="clearChat()" title="Очистить чат">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+
+        <div class="chat-container">
+            <!-- Сообщения чата -->
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-bot-msg">
+                    <div class="bot-avatar">🤖</div>
+                    <div class="bot-bubble">
+                        <p>Здравствуйте! 👋 Я ваш AI-ассистент по маршруткам Таджикистана.</p>
+                        <p>Я помогу вам:</p>
+                        <ul>
+                            <li>🚐 Найти нужный маршрут</li>
+                            <li>💰 Узнать стоимость проезда</li>
+                            <li>🕐 Узнать расписание</li>
+                            <li>📍 Найти ближайшую остановку</li>
+                            <li>🏛️ Узнать о достопримечательностях</li>
+                        </ul>
+                        <p>Просто напишите ваш вопрос!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Быстрые вопросы -->
+            <div class="quick-questions" id="quickQuestions">
+                <button class="quick-q-btn" onclick="askAI('Как доехать до аэропорта?')">✈️ Как доехать до аэропорта?</button>
+                <button class="quick-q-btn" onclick="askAI('Сколько стоит проезд?')">💰 Сколько стоит проезд?</button>
+                <button class="quick-q-btn" onclick="askAI('Достопримечательности')">🏛️ Достопримечательности</button>
+                <button class="quick-q-btn" onclick="askAI('Центральный базар')">🛍️ Центральный базар</button>
+                <button class="quick-q-btn" onclick="askAI('Маршрут 2')">🚐 Маршрут 2</button>
+                <button class="quick-q-btn" onclick="askAI('Помощь')">❓ Помощь</button>
+            </div>
+
+            <!-- Поле ввода -->
+            <div class="chat-input-area">
+                <form onsubmit="askAIFromInput(event)" class="chat-input-form">
+                    <input type="text" id="chatInput" class="chat-input" placeholder="Задайте вопрос...">
+                    <button type="submit" class="chat-send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ПРОФИЛЬ ==================== -->
+    <div id="profile-screen" class="screen">
+        <div class="header-sm">
+            <button class="back-btn" onclick="showScreen('home')">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2>👤 Профиль</h2>
+            <div></div>
+        </div>
+        <div class="main-content">
+            <div class="profile-card">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h2 id="profileName">—</h2>
+                <p id="profilePhone">—</p>
+                <p id="profileEmail">—</p>
+            </div>
+
+            <div class="profile-stats">
+                <div class="p-stat">
+                    <div class="p-stat-value" id="profileTrips">0</div>
+                    <div class="p-stat-label">Поездок</div>
+                </div>
+                <div class="p-stat">
+                    <div class="p-stat-value" id="profileFavorites">0</div>
+                    <div class="p-stat-label">Избранных</div>
+                </div>
+                <div class="p-stat">
+                    <div class="p-stat-value" id="profileRating">5.0</div>
+                    <div class="p-stat-label">Рейтинг</div>
+                </div>
+            </div>
+
+            <div class="menu-list">
+                <button class="menu-item" onclick="showScreen('favorites')">
+                    <i class="fas fa-star"></i>
+                    <span>Избранные маршруты</span>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button class="menu-item" onclick="showScreen('ai')">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Ассистент</span>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button class="menu-item" onclick="showToast('⚙️ Настройки в разработке', 'info')">
+                    <i class="fas fa-cog"></i>
+                    <span>Настройки</span>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button class="menu-item" onclick="showToast('🛟 Поддержка: support@marshrutka.tj', 'info')">
+                    <i class="fas fa-headset"></i>
+                    <span>Поддержка</span>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button class="menu-item logout-item" onclick="logoutPassenger()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Выйти</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== УВЕДОМЛЕНИЯ ==================== -->
+    <div id="notifications-screen" class="screen">
+        <div class="header-sm">
+            <button class="back-btn" onclick="showScreen('home')">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2>🔔 Уведомления</h2>
+            <div></div>
+        </div>
+        <div class="main-content">
+            <div id="notificationsList">
+                <div style="text-align:center;padding:40px;color:var(--gray);">
+                    <i class="fas fa-bell" style="font-size:3em;opacity:0.3;display:block;margin-bottom:15px;"></i>
+                    Нет уведомлений
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== НИЖНЯЯ НАВИГАЦИЯ ==================== -->
+    <div class="bottom-nav" id="bottomNav">
+        <button class="nav-item active" onclick="showScreen('home')">
+            <i class="fas fa-home"></i>
+            <span>Главная</span>
+        </button>
+        <button class="nav-item" onclick="showScreen('routes')">
+            <i class="fas fa-route"></i>
+            <span>Маршруты</span>
+        </button>
+        <button class="nav-item" onclick="showScreen('ai')">
+            <i class="fas fa-robot"></i>
+            <span>AI Помощь</span>
+        </button>
+        <button class="nav-item" onclick="showScreen('favorites')">
+            <i class="fas fa-star"></i>
+            <span>Избранное</span>
+        </button>
+        <button class="nav-item" onclick="showScreen('profile')">
+            <i class="fas fa-user"></i>
+            <span>Профиль</span>
+        </button>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <script src="../shared/api.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+<!-- Добавить новый экран КАРТА после экрана routes-screen -->
+
+<!-- ==================== КАРТА С ВОДИТЕЛЯМИ ==================== -->
+<div id="map-screen" class="screen">
+    <div class="header-sm">
+        <button class="back-btn" onclick="showScreen('home')">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <h2>🗺️ Ближайшие водители</h2>
+        <button class="header-btn" onclick="refreshMap()">
+            <i class="fas fa-sync-alt"></i>
+        </button>
+    </div>
+    
+    <!-- Карта -->
+    <div id="passengerMapContainer" style="height: 350px; position: relative;">
+        <div id="mapLoading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 10; background: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.2);">
+            <i class="fas fa-spinner fa-spin"></i> Загрузка карты...
+        </div>
+    </div>
+
+    <!-- Моя позиция -->
+    <div class="main-content">
+        <div class="card" style="margin-top: 0;">
+            <div class="card-title">📍 Моя локация</div>
+            <div id="myLocationInfo" style="text-align: center; padding: 10px;">
+                <button class="btn btn-primary" onclick="getMyLocation()">
+                    <i class="fas fa-location-dot"></i> Определить моё местоположение
+                </button>
+            </div>
+            <div id="locationResult" style="text-align: center; padding: 10px; display: none;">
+                <p>📍 <span id="myLat"></span>, <span id="myLng"></span></p>
+            </div>
+        </div>
+
+        <!-- Ближайшие водители -->
+        <div class="section-header" style="margin-top: 15px;">
+            <h3>🚐 Ближайшие водители</h3>
+            <span id="driversCount" style="font-size: 0.9em; color: var(--gray);"></span>
+        </div>
+        <div id="nearbyDriversList"></div>
+
+        <!-- Кнопка обновить -->
+        <button class="btn btn-primary btn-lg" onclick="refreshAllGPS()" style="margin-top: 15px;">
+            <i class="fas fa-sync-alt"></i> Обновить данные GPS
+        </button>
+    </div>
+</div>
+<!-- ДОБАВИТЬ В <head> ПЕРЕД styles.css -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<!-- ДОБАВИТЬ ПЕРЕД ЗАКРЫВАЮЩИМ </body> -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="../shared/api.js"></script>
+<script src="../shared/gps-sync.js"></script>
+<script src="gps-viewer.js"></script>
+<script src="app.js"></script>
